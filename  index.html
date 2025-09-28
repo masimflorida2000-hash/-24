@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 Кейсы Удачи</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .cases-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .case {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: 20px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .case::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .case:hover::before {
+            opacity: 1;
+        }
+
+        .case:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .case-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .case-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .case-description {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .case-price {
+            background: rgba(255,255,255,0.1);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .bronze { border-color: #cd7f32; }
+        .silver { border-color: #c0c0c0; }
+        .gold { border-color: #ffd700; }
+
+        .results {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 100px;
+        }
+
+        .reward-item {
+            background: rgba(255,255,255,0.2);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button.reset {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .opened {
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎁 Кейсы Удачи</h1>
+            <p>Открой все кейсы и получи награды!</p>
+        </div>
+
+        <div class="cases-grid">
+            <div class="case bronze" onclick="openCase(1)">
+                <div class="case-icon">🥉</div>
+                <div class="case-title">Бронзовый кейс</div>
+                <div class="case-description">Базовая награда</div>
+                <div class="case-price">Простой</div>
+            </div>
+
+            <div class="case silver" onclick="openCase(2)">
+                <div class="case-icon">🥈</div>
+                <div class="case-title">Серебряный кейс</div>
+                <div class="case-description">Улучшенная награда</div>
+                <div class="case-price">Средний</div>
+            </div>
+
+            <div class="case gold" onclick="openCase(3)">
+                <div class="case-icon">🥇</div>
+                <div class="case-title">Золотой кейс</div>
+                <div class="case-description">Эпическая награда</div>
+                <div class="case-price">Сложный</div>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <p>Награды появятся здесь...</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="openedCount">0</div>
+                <div class="stat-label">Открыто</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalRewards">0</div>
+                <div class="stat-label">Всего наград</div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="reset" onclick="resetAll()">🔄 Сбросить</button>
+            <button onclick="openAllCases()">🎯 Открыть все</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные кейсов
+        const casesData = {
+            1: {
+                name: "Бронзовый кейс",
+                icon: "🥉",
+                rewards: [
+                    { name: "💰 50 монет", chance: 30 },
+                    { name: "💎 Обычный камень", chance: 25 },
+                    { name: "⚡ 10 энергии", chance: 20 },
+                    { name: "🔑 Обычный ключ", chance: 15 },
+                    { name: "🎮 Мини-игра", chance: 10 }
+                ]
+            },
+            2: {
+                name: "Серебряный кейс",
+                icon: "🥈",
+                rewards: [
+                    { name: "💰 100 монет", chance: 25 },
+                    { name: "💎 Редкий камень", chance: 20 },
+                    { name: "⚡ 25 энергии", chance: 20 },
+                    { name: "🔑 Серебряный ключ", chance: 15 },
+                    { name: "🎭 Маска", chance: 10 },
+                    { name: "🌟 Удача +1", chance: 10 }
+                ]
+            },
+            3: {
+                name: "Золотой кейс",
+                icon: "🥇",
+                rewards: [
+                    { name: "💰 500 монет", chance: 20 },
+                    { name: "💎 Эпический камень", chance: 15 },
+                    { name: "⚡ 50 энергии", chance: 15 },
+                    { name: "🔑 Золотой ключ", chance: 15 },
+                    { name: "👑 Корона", chance: 10 },
+                    { name: "🚀 Буст x2", chance: 10 },
+                    { name: "🎯 Точность", chance: 10 },
+                    { name: "🌈 Радуга", chance: 5 }
+                ]
+            }
+        };
+
+        let openedCases = [];
+        let totalRewards = 0;
+
+        // Функция открытия кейса
+        function openCase(caseNumber) {
+            if (openedCases.includes(caseNumber)) {
+                showNotification("Этот кейс уже открыт!", "error");
+                return;
+            }
+
+            const caseElement = document.querySelectorAll('.case')[caseNumber - 1];
+            const caseData = casesData[caseNumber];
+
+            // Анимация встряски
+            caseElement.classList.add('shake');
+            setTimeout(() => caseElement.classList.remove('shake'), 500);
+
+            // Открытие кейса с задержкой
+            setTimeout(() => {
+                const reward = getRandomReward(caseData.rewards);
+                openedCases.push(caseNumber);
+                totalRewards++;
+
+                // Обновление интерфейса
+                caseElement.classList.add('opened');
+                displayReward(caseData, reward);
+                updateStats();
+
+                // Уведомление
+                showNotification(`Вы получили: ${reward.name}`, "success");
+            }, 800);
+        }
+
+        // Функция получения случайной награды
+        function getRandomReward(rewards) {
+            const totalChance = rewards.reduce((sum, reward) => sum + reward.chance, 0);
+            let random = Math.random() * totalChance;
+
+            for (const reward of rewards) {
+                random -= reward.chance;
+                if (random <= 0) {
+                    return reward;
+                }
+            }
+            return rewards[0];
+        }
+
+        // Функция отображения награды
+        function displayReward(caseData, reward) {
+            const resultsDiv = document.getElementById('results');
+            const rewardElement = document.createElement('div');
+            rewardElement.className = 'reward-item';
+            rewardElement.innerHTML = `
+                <strong>${caseData.icon} ${caseData.name}</strong><br>
+                🎁 ${reward.name}
+            `;
+
+            if (resultsDiv.children[0]?.tagName === 'P') {
+                resultsDiv.innerHTML = '';
+            }
+
+            resultsDiv.prepend(rewardElement);
+        }
+
+        // Функция открытия всех кейсов
+        function openAllCases() {
+            if (openedCases.length >= 3) {
+                showNotification("Все кейсы уже открыты!", "info");
+                return;
+            }
+
+            for (let i = 1; i <= 3; i++) {
+                if (!openedCases.includes(i)) {
+                    setTimeout(() => openCase(i), i * 600);
+                }
+            }
+        }
+
+        // Функция сброса
+        function resetAll() {
+            openedCases = [];
+            totalRewards = 0;
+
+            // Сброс внешнего вида кейсов
+            document.querySelectorAll('.case').forEach(caseElement => {
+                caseElement.classList.remove('opened');
+            });
+
+            // Сброс результатов
+            document.getElementById('results').innerHTML = '<p>Награды появятся здесь...</p>';
+            updateStats();
+
+            showNotification("Все кейсы сброшены!", "info");
+        }
+
+        // Функция обновления статистики
+        function updateStats() {
+            document.getElementById('openedCount').textContent = openedCases.length;
+            document.getElementById('totalRewards').textContent = totalRewards;
+        }
+
+        // Функция уведомлений
+        function showNotification(message, type) {
+            // В реальном приложении здесь можно использовать Telegram Web App уведомления
+            console.log(`${type}: ${message}`);
+        }
+
+        // Инициализация Telegram Web App
+        Telegram.WebApp.ready();
+        Telegram.WebApp.expand();
+
+        // Инициализация статистики
+        updateStats();
+    </script>
+</body>
+</html>
